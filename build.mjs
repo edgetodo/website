@@ -1,0 +1,180 @@
+// Builds the static site into dist/: the EdgeTodo home page and its agents guide, rendered from
+// content/edgetodo-agents.md (a copy of EdgeTodo's docs/agents.md; `npm run sync-guide` refreshes it).
+// EdgeTodo's links point at / and /agents with the guide's anchors (#claude, #codex, #copilot, #images, #from-chat),
+// so keep those paths; vercel.json redirects the older /edgetodo paths. No third-party requests: system fonts only.
+import { marked } from "marked";
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync } from "node:fs";
+
+// The one place the install command lives.
+const TAP = "edgetodo/tap";
+const INSTALL = `brew install --cask ${TAP}/edgetodo`;
+const DOWNLOAD = "https://github.com/edgetodo/homebrew-tap/releases/latest";
+const YEAR = new Date().getFullYear();
+
+function page({ title, description, current, body }) {
+  const link = (href, label) => `<a href="${href}"${current === href ? ' aria-current="page"' : ""}>${label}</a>`;
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>${title}</title>
+<meta name="description" content="${description}">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="site">
+  <a class="brand" href="/"><img src="/icon.svg" alt="">EdgeTodo</a>
+  <nav>${link("/#install", "Install")}${link("/agents", "Agents guide")}</nav>
+</header>
+${body}
+<footer>
+  <span>© ${YEAR} Modest Apps</span>
+  <a href="/agents">Agents guide</a>
+</footer>
+</body>
+</html>
+`;
+}
+
+const copyScript = `<script>
+document.querySelectorAll("[data-copy]").forEach((button) => button.addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(button.dataset.copy); button.textContent = "Copied"; }
+  catch { button.textContent = "Select and copy"; }
+  setTimeout(() => { button.textContent = "Copy"; }, 1600);
+}));
+</script>`;
+
+const feature = (title, text) => `<div><h3>${title}</h3><p>${text}</p></div>`;
+const steps = (items) => `<ol>${items.map((item) => `<li>${item}</li>`).join("")}</ol>`;
+
+const home = page({
+  title: "EdgeTodo: your todo list at the edge of the screen",
+  description: "A todo list for the Mac that slides in from the edge of the screen, with your GitHub issues in it.",
+  current: "/",
+  body: `<main class="product">
+  <div class="hero">
+    <img src="/icon.svg" alt="EdgeTodo icon">
+    <div>
+      <h1>EdgeTodo</h1>
+      <p class="lede">A todo list for the Mac that waits at the edge of your screen. Move the pointer there and your
+      tasks slide in. Move away and they're gone.</p>
+    </div>
+  </div>
+
+  <div class="pillars">
+    <a href="#everyday"><h3>Remember everything</h3><p>Tasks and reminders in plain words, and a glance at how long each one has waited.</p></a>
+    <a href="#scripts"><h3>Run your scripts</h3><p>Keep the commands you use every day as tasks, and run any of them with one click.</p></a>
+    <a href="#github"><h3>Work with GitHub</h3><p>Your issues as tasks. Assign one to yourself, a teammate or an AI agent in a glance.</p></a>
+  </div>
+
+  <section class="install" id="install">
+    <h2>Install</h2>
+    <div class="cmd"><code>${INSTALL}</code><button type="button" data-copy="${INSTALL}">Copy</button></div>
+    <p class="small">Paste it in Terminal (needs <a href="https://brew.sh">Homebrew</a>), or
+    <a href="${DOWNLOAD}">download the app</a> and drag it to Applications. Requires macOS 14 or later.</p>
+  </section>
+
+  <section class="group" id="everyday">
+    <h2>For everything on your mind</h2>
+    <p class="intro">You don't need to be a developer. EdgeTodo is a quick place to put things down and find them again.</p>
+    <div class="features">
+      ${feature("Always one move away", "Point at the right or left edge of the screen, or press ⌃⌥Space. Prefer the menu bar? Open it from there.")}
+      ${feature("Reminders in plain words", "Type “call the dentist tomorrow 3pm” and the reminder is set. No date pickers.")}
+      ${feature("See what's been waiting", "Each task shows how long it's been on your list, and turns orange after two weeks.")}
+      ${feature("Tabs, notes and subtasks", "Keep work and home apart in tabs. Add notes, subtasks, screenshots and files to any task.")}
+      ${feature("A focus timer", "Start a timer on a task, work, then take a break. It keeps running while the list is away.")}
+      ${feature("From your AI chat", `Ask Claude or Copilot to add something to your list without leaving the chat. <a href="/agents#from-chat">How</a>.`)}
+    </div>
+  </section>
+
+  <section class="group" id="scripts">
+    <h2>Commands you run every day, one click away</h2>
+    <p class="intro">Any task can be a script. Keep the commands you use all the time in a tab, and run them from the edge of the screen.</p>
+    <div class="columns">
+      <div>
+        <h3>Make a script</h3>
+        ${steps(["Add a task, like “Deploy staging”.", "Open it and switch on <strong>Script</strong>.", "Type the commands, one per line."])}
+      </div>
+      <div class="after">
+        <h3>Run it</h3>
+        <p>Click the green terminal button on the task. It opens in Terminal or iTerm and runs each line in order.
+        The task shows the command and when you last ran it.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="group" id="github">
+    <h2>For developers: a glance instead of a dozen clicks</h2>
+    <p class="intro">Link a tab to a GitHub repository and its issues show up as tasks, kept in sync both ways.
+    Say a new issue came in and you want Copilot to take it:</p>
+    <div class="columns">
+      <div class="before">
+        <h3>The usual way</h3>
+        ${steps(["Switch to the browser", "Open GitHub, sign in if it asks", "Find the repository", "Open Issues and look through the list", "Open the issue", "Assign it"])}
+      </div>
+      <div class="after">
+        <h3>With EdgeTodo</h3>
+        ${steps(["Move the pointer to the edge of the screen. The issue is already there, as a task.", "Right-click it, choose <strong>Assign To</strong>, then yourself, a teammate or an agent."])}
+        <p class="small">No browser, no searching. The list slides away when you move on.</p>
+      </div>
+    </div>
+    <p class="more">Claude, Codex and Copilot can take tasks straight from your list, and you follow their pull requests
+    there too. <a href="/agents">Set up an agent</a>.</p>
+  </section>
+
+  <section class="section" id="start">
+    <h2>Getting started</h2>
+    ${steps([
+      "Install EdgeTodo and open it. Its icon appears in the menu bar.",
+      "Move the pointer to the right edge of the screen, or press <strong>⌃⌥Space</strong>. A short welcome shows you around.",
+      "Type a task and press Return. Add a time, like “tomorrow 9am”, for a reminder.",
+      "For GitHub, right-click a tab and choose <strong>Link GitHub Repo…</strong>",
+    ])}
+  </section>
+
+  <section class="section" id="trust">
+    <h2>Safe to install, private by design</h2>
+    <p><strong>Checked by Apple.</strong> EdgeTodo is signed with an Apple Developer ID and notarized: Apple scanned it for
+    malware before release, and macOS checks that signature before it opens the app.</p>
+    <p><strong>Nothing leaves your Mac unless you ask.</strong> Your tasks are stored on your Mac. Only tabs you link to
+    GitHub talk to GitHub, directly. No account, no analytics, no tracking.</p>
+  </section>
+
+  <section class="section" id="update">
+    <h2>Update and uninstall</h2>
+    <p>Update with <code>brew upgrade --cask edgetodo</code>. Remove it with <code>brew uninstall --cask edgetodo</code>;
+    add <code>--zap</code> to remove its data too.</p>
+  </section>
+</main>
+${copyScript}`,
+});
+
+// The guide: the markdown's own <a id> anchors stay as they are; its first heading becomes the page title.
+const source = readFileSync("content/edgetodo-agents.md", "utf8").replace(/<!--[\s\S]*?-->\s*/g, "");
+const [, heading, rest] = source.match(/^# (.+)\n([\s\S]*)$/);
+const guideHTML = marked.parse(rest)
+  .replaceAll("<table>", '<div class="table"><table>')
+  .replaceAll("</table>", "</table></div>")
+  .replaceAll("<blockquote>\n<p><strong>Note:</strong>", '<blockquote class="note">\n<p><strong>Note:</strong>');
+
+const guide = page({
+  title: "Agents in EdgeTodo",
+  description: "Set up Claude, Codex or Copilot once, then hand them tasks from EdgeTodo.",
+  current: "/agents",
+  body: `<main class="guide">
+  <header><span class="eyebrow">EdgeTodo guide</span><h1>${heading}</h1></header>
+  <article class="doc">
+${guideHTML}
+  </article>
+</main>`,
+});
+
+rmSync("dist", { recursive: true, force: true });
+mkdirSync("dist/agents", { recursive: true });
+cpSync("src/style.css", "dist/style.css");
+cpSync("src/icon.svg", "dist/icon.svg");
+writeFileSync("dist/index.html", home);
+writeFileSync("dist/agents/index.html", guide);
+console.log("Built dist/: / and /agents");

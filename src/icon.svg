@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- EdgeTodo's icon: the panel floating in from the right edge, with a task in each state (to do,
+       in progress, done) on a blue tile. Drawn on a 100-unit grid, scaled so the tile is Apple's 824 px
+       rounded square at 100 px from each side of the 1024 px canvas. -->
+  <g transform="translate(21.52 21.52) scale(9.8095)">
+    <rect x="8" y="8" width="84" height="84" rx="19" fill="#2F6BFF"/>
+    <path d="M32 40 L24 50 L32 60" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+    <path d="M92 22.2 V77.8 H53.1 A7 7 0 0 1 46.1 70.8 V29.2 A7 7 0 0 1 53.1 22.2 Z" fill="#F5F7FB"/>
+    <circle cx="56.5" cy="35.5" r="4.2" fill="none" stroke="#9AA3B5" stroke-width="1.8"/>
+    <rect x="65" y="33.5" width="15" height="4" rx="2" fill="#9AA3B5"/>
+    <circle cx="56.5" cy="50" r="4.2" fill="none" stroke="#F28C28" stroke-width="1.8"/>
+    <path d="M56.5 45.8 A4.2 4.2 0 0 1 56.5 54.2 Z" fill="#F28C28"/>
+    <rect x="65" y="48" width="20" height="4" rx="2" fill="#9AA3B5"/>
+    <circle cx="56.5" cy="64.5" r="5" fill="#2F6BFF"/>
+    <path d="M54.1 64.7 L55.9 66.5 L59.1 62.9" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="65" y="62.5" width="20" height="4" rx="2" fill="#C9CFDB"/>
+  </g>
+</svg>
