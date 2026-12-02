@@ -88,6 +88,19 @@ footer a { color: var(--muted) }
 .section h2 { font: 650 25px/1.25 var(--display); margin: 0 0 12px }
 .section ol, .section ul { padding-left: 1.3em } .section li { margin: 6px 0 }
 
+/* Screenshots: the panel as it looks on a desktop, beside the text it shows on wide screens, under it on narrow ones. */
+.shot { display: block; justify-self: center }
+.shot img { display: block; width: 100%; max-width: 380px; height: auto; border-radius: 14px;
+  box-shadow: 0 12px 40px rgb(0 0 0 / .18), 0 0 0 1px var(--line) }
+.intro-split { display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: center; margin-bottom: 56px }
+.intro-split .hero { margin-bottom: 0 }
+.with-shot { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: start }
+.with-shot .columns { grid-template-columns: 1fr }
+@media (max-width: 860px) {
+  .intro-split, .with-shot { grid-template-columns: 1fr }
+  .with-shot .columns { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) }
+}
+
 /* The guide */
 .guide { max-width: 1040px; margin: 0 auto; padding: 40px 0 80px }
 .guide header { margin-bottom: 28px }

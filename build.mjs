@@ -46,6 +46,13 @@ document.querySelectorAll("[data-copy]").forEach((button) => button.addEventList
 }));
 </script>`;
 
+// A screenshot in the visitor's own light or dark look: src/shots/{light,dark}-NAME.jpg, captured at 2x; width and height
+// are its size in points.
+const shot = (name, alt, width = 490, height = 620) => `<picture class="shot">
+      <source srcset="/shots/dark-${name}.jpg" media="(prefers-color-scheme: dark)">
+      <img src="/shots/light-${name}.jpg" alt="${alt}" width="${width}" height="${height}" decoding="async">
+    </picture>`;
+
 const feature = (title, text) => `<div><h3>${title}</h3><p>${text}</p></div>`;
 const steps = (items) => `<ol>${items.map((item) => `<li>${item}</li>`).join("")}</ol>`;
 
@@ -54,13 +61,16 @@ const home = page({
   description: "A todo list for the Mac that slides in from the edge of the screen, with your GitHub issues in it.",
   current: "/",
   body: `<main class="product">
-  <div class="hero">
-    <img src="/icon.svg" alt="EdgeTodo icon">
-    <div>
-      <h1>EdgeTodo</h1>
-      <p class="lede">A todo list for the Mac that waits at the edge of your screen. Move the pointer there and your
-      tasks slide in. Move away and they're gone.</p>
+  <div class="intro-split">
+    <div class="hero">
+      <img src="/icon.svg" alt="EdgeTodo icon">
+      <div>
+        <h1>EdgeTodo</h1>
+        <p class="lede">A todo list for the Mac that waits at the edge of your screen. Move the pointer there and your
+        tasks slide in. Move away and they're gone.</p>
+      </div>
     </div>
+    ${shot("personal", "The EdgeTodo panel at the right edge of the screen: a Personal tab with reminders, how long each task has waited, and the buttons over the task under the pointer")}
   </div>
 
   <div class="pillars">
@@ -92,6 +102,7 @@ const home = page({
   <section class="group" id="scripts">
     <h2>Commands you run every day, one click away</h2>
     <p class="intro">Any task can be a script. Keep the commands you use all the time in a tab, and run them from the edge of the screen.</p>
+    <div class="with-shot">
     <div class="columns">
       <div>
         <h3>Make a script</h3>
@@ -103,12 +114,15 @@ const home = page({
         The task shows the command and when you last ran it.</p>
       </div>
     </div>
+    ${shot("scripts", "A Scripts tab: tasks like Start Pantry dev server and Run the tests, each with its command and when it last ran")}
+    </div>
   </section>
 
   <section class="group" id="github">
     <h2>For developers: a glance instead of a dozen clicks</h2>
     <p class="intro">Link a tab to a GitHub repository and its issues show up as tasks, kept in sync both ways.
     Say a new issue came in and you want Copilot to take it:</p>
+    <div class="with-shot">
     <div class="columns">
       <div class="before">
         <h3>The usual way</h3>
@@ -119,6 +133,8 @@ const home = page({
         ${steps(["Move the pointer to the edge of the screen. The issue is already there, as a task.", "Right-click it, choose <strong>Assign To</strong>, then yourself, a teammate or an agent."])}
         <p class="small">No browser, no searching. The list slides away when you move on.</p>
       </div>
+    </div>
+    ${shot("pantry", "A tab linked to a GitHub repository: its issues as tasks, one with Claude working on it and one whose pull request is ready to create", 520)}
     </div>
     <p class="more">Claude, Codex and Copilot can take tasks straight from your list, and you follow their pull requests
     there too. <a href="/agents">Set up an agent</a>.</p>
@@ -175,6 +191,7 @@ rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist/agents", { recursive: true });
 cpSync("src/style.css", "dist/style.css");
 cpSync("src/icon.svg", "dist/icon.svg");
+cpSync("src/shots", "dist/shots", { recursive: true });
 writeFileSync("dist/index.html", home);
 writeFileSync("dist/agents/index.html", guide);
 console.log("Built dist/: / and /agents");
