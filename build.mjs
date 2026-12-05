@@ -1,7 +1,7 @@
-// Builds the static site into dist/: the EdgeTodo home page and its agents guide, rendered from
-// content/edgetodo-agents.md (a copy of EdgeTodo's docs/agents.md; `npm run sync-guide` refreshes it).
-// EdgeTodo's links point at / and /agents with the guide's anchors (#claude, #codex, #copilot, #images, #from-chat),
-// so keep those paths; vercel.json redirects the older /edgetodo paths. No third-party requests: system fonts only.
+// Builds the static site into dist/: the EdgeTodo home page and its guides, rendered from content/edgetodo-agents.md
+// and content/edgetodo-jira.md (copies of EdgeTodo's docs/agents.md and docs/jira.md; `npm run sync-guide` refreshes
+// them). EdgeTodo's links point at /, /agents with the guide's anchors (#claude, #codex, #copilot, #images, #from-chat)
+// and /jira (#connect, #link, #status, #edit, #create), so keep those paths; vercel.json redirects the older /edgetodo paths. No third-party requests: system fonts only.
 import { marked } from "marked";
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync } from "node:fs";
 
@@ -26,12 +26,13 @@ function page({ title, description, current, body }) {
 <body>
 <header class="site">
   <a class="brand" href="/"><img src="/icon.svg" alt="">EdgeTodo</a>
-  <nav>${link("/#install", "Install")}${link("/agents", "Agents guide")}</nav>
+  <nav>${link("/#install", "Install")}${link("/agents", "Agents guide")}${link("/jira", "Jira guide")}</nav>
 </header>
 ${body}
 <footer>
   <span>© ${YEAR} Modest Apps</span>
   <a href="/agents">Agents guide</a>
+  <a href="/jira">Jira guide</a>
 </footer>
 </body>
 </html>
@@ -138,6 +139,8 @@ const home = page({
     </div>
     <p class="more">Claude, Codex and Copilot can take tasks straight from your list, and you follow their pull requests
     there too. <a href="/agents">Set up an agent</a>.</p>
+    <p class="more">Your team tracks work in Jira? Link a tab to a Jira space instead: its stories as tasks, statuses
+    and edits kept in sync both ways. <a href="/jira">How it works</a>.</p>
   </section>
 
   <section class="section" id="start">
@@ -146,7 +149,7 @@ const home = page({
       "Install EdgeTodo and open it. Its icon appears in the menu bar.",
       "Move the pointer to the right edge of the screen, or press <strong>⌃⌥Space</strong>. A short welcome shows you around.",
       "Type a task and press Return. Add a time, like “tomorrow 9am”, for a reminder.",
-      "For GitHub, right-click a tab and choose <strong>Link GitHub Repo…</strong>",
+      "For GitHub, right-click a tab and choose <strong>Link GitHub Repo…</strong> For Jira, connect in <strong>Settings → Jira</strong>, then choose <strong>Link Jira Space…</strong>",
     ])}
   </section>
 
@@ -155,7 +158,7 @@ const home = page({
     <p><strong>Checked by Apple.</strong> EdgeTodo is signed with an Apple Developer ID and notarized: Apple scanned it for
     malware before release, and macOS checks that signature before it opens the app.</p>
     <p><strong>Nothing leaves your Mac unless you ask.</strong> Your tasks are stored on your Mac. Only tabs you link to
-    GitHub talk to GitHub, directly. No account, no analytics, no tracking.</p>
+    GitHub or Jira talk to them, directly. No account, no analytics, no tracking.</p>
   </section>
 
   <section class="section" id="update">
@@ -167,31 +170,46 @@ const home = page({
 ${copyScript}`,
 });
 
-// The guide: the markdown's own <a id> anchors stay as they are; its first heading becomes the page title.
-const source = readFileSync("content/edgetodo-agents.md", "utf8").replace(/<!--[\s\S]*?-->\s*/g, "");
-const [, heading, rest] = source.match(/^# (.+)\n([\s\S]*)$/);
-const guideHTML = marked.parse(rest)
-  .replaceAll("<table>", '<div class="table"><table>')
-  .replaceAll("</table>", "</table></div>")
-  .replaceAll("<blockquote>\n<p><strong>Note:</strong>", '<blockquote class="note">\n<p><strong>Note:</strong>');
+// A guide: the markdown's own <a id> anchors stay as they are; its first heading becomes the page title.
+function guidePage({ file, title, description, current }) {
+  const source = readFileSync(file, "utf8").replace(/<!--[\s\S]*?-->\s*/g, "");
+  const [, heading, rest] = source.match(/^# (.+)\n([\s\S]*)$/);
+  const html = marked.parse(rest)
+    .replaceAll("<table>", '<div class="table"><table>')
+    .replaceAll("</table>", "</table></div>")
+    .replaceAll("<blockquote>\n<p><strong>Note:</strong>", '<blockquote class="note">\n<p><strong>Note:</strong>');
+  return page({
+    title, description, current,
+    body: `<main class="guide">
+  <header><span class="eyebrow">EdgeTodo guide</span><h1>${heading}</h1></header>
+  <article class="doc">
+${html}
+  </article>
+</main>`,
+  });
+}
 
-const guide = page({
+const guide = guidePage({
+  file: "content/edgetodo-agents.md",
   title: "Agents in EdgeTodo",
   description: "Set up Claude, Codex or Copilot once, then hand them tasks from EdgeTodo.",
   current: "/agents",
-  body: `<main class="guide">
-  <header><span class="eyebrow">EdgeTodo guide</span><h1>${heading}</h1></header>
-  <article class="doc">
-${guideHTML}
-  </article>
-</main>`,
+});
+
+const jira = guidePage({
+  file: "content/edgetodo-jira.md",
+  title: "Jira in EdgeTodo",
+  description: "Link a tab to a Jira space: its stories as tasks, kept in sync both ways.",
+  current: "/jira",
 });
 
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist/agents", { recursive: true });
+mkdirSync("dist/jira", { recursive: true });
 cpSync("src/style.css", "dist/style.css");
 cpSync("src/icon.svg", "dist/icon.svg");
 cpSync("src/shots", "dist/shots", { recursive: true });
 writeFileSync("dist/index.html", home);
 writeFileSync("dist/agents/index.html", guide);
-console.log("Built dist/: / and /agents");
+writeFileSync("dist/jira/index.html", jira);
+console.log("Built dist/: /, /agents and /jira");

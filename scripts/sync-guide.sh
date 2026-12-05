@@ -1,5 +1,8 @@
 #!/bin/sh
-# Copies the agents guide from the EdgeTodo repo, its source of truth, next to this one.
+# Copies the guides from the EdgeTodo repo, their source of truth, next to this one.
 set -e
-cp "$(dirname "$0")/../../EdgeTodo/docs/agents.md" "$(dirname "$0")/../content/edgetodo-agents.md"
-echo "Copied docs/agents.md. Check with: npm run preview"
+docs="$(dirname "$0")/../../EdgeTodo/docs"
+content="$(dirname "$0")/../content"
+cp "$docs/agents.md" "$content/edgetodo-agents.md"
+cp "$docs/jira.md" "$content/edgetodo-jira.md"
+echo "Copied docs/agents.md and docs/jira.md. Check with: npm run preview"
