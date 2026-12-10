@@ -1,6 +1,6 @@
 # Jira in EdgeTodo
 
-<!-- The app's Jira screens link to #connect, #link, #status, #edit, #create and #agents on this page, so keep those anchors when
+<!-- The app's Jira screens link to #connect, #link, #status, #filter, #edit, #create and #agents on this page, so keep those anchors when
      editing. Copied to the site by `npm run sync-guide` in the website repo. -->
 
 Link a tab to a Jira space and its stories show up as tasks: the ones nobody has taken yet and the ones assigned to you.
@@ -60,13 +60,31 @@ three groups, and EdgeTodo uses those groups, so it works with any workflow with
 | In Progress | In Progress |
 | Done | Completed |
 
-Each story shows its own status name as a chip, gray, orange or green by group.
+Each story shows its own status name as a chip. A Jira tab uses Jira's colors throughout: gray for To Do, blue for
+In Progress and green for Done, on the chips, the circles and the section headings.
 
-- **Filter by status:** the menu at the top of a Jira tab lists the space's statuses, read from Jira. Untick the ones
-  you don't want to see. Tasks of your own always show.
+- **Filter by status:** see [below](#filter).
 - **Start, finish, reopen:** starting a task, checking it off or unchecking it moves its story in Jira. EdgeTodo picks
   the move your workflow allows, and prefers finishing over cancelling: "Closed" rather than "Cancelled".
 - **Move To:** right-click a story for the exact status, like "Ready for Review".
+
+<a id="filter"></a>
+### Filtering by status
+
+The filter at the top of a Jira tab lists the space's statuses, read from Jira, with how many stories are in each.
+Untick the ones you don't want to see, or click **Only** next to one to see just that status. **Show All** brings
+everything back.
+
+Tasks of your own (the ones without a story key) have no Jira status, so they go by section instead: they show while
+at least one status of their section is ticked. Jira decides which section each status belongs to, not EdgeTodo. In
+most workflows "In Review" belongs to In Progress, so with only In Review ticked:
+
+- stories show only if they're In Review;
+- your own in-progress tasks still show, since In Review is an In Progress status;
+- your own to-do tasks hide, since no To Do status is ticked.
+
+To see only stories, untick every status of a section your tasks are in, or check which section a status belongs to
+in Jira (its color: gray is To Do, blue is In Progress, green is Done).
 
 If Jira refuses a move (some workflows need a field filled in first), the task goes back where it was and the tab
 shows Jira's reason. Finish that one in Jira.
