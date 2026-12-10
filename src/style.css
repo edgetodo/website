@@ -67,7 +67,11 @@ footer a { color: var(--muted) }
 .cmd code { flex: 1; min-width: 0; font: 500 14px/1.4 var(--mono); overflow-x: auto; white-space: nowrap; padding: 6px 0 }
 .cmd button { font: 500 13px/1 var(--body); border: 1px solid var(--line); background: var(--surface); color: var(--fg);
   border-radius: 7px; padding: 8px 12px; cursor: pointer }
-.install .small { color: var(--muted); font-size: 14px; margin: 12px 0 0 }
+.install .small { color: var(--muted); font-size: 14px; margin: 12px 0 }
+.download { display: inline-block; background: var(--accent); color: #fff; font: 600 16px/1 var(--body); text-decoration: none;
+  border-radius: 10px; padding: 13px 22px; margin: 4px 0 0 }
+.download:hover { filter: brightness(1.08) }
+@media (prefers-color-scheme: dark) { .download { color: #0d1117 } }
 .group { margin-bottom: 64px }
 .group h2 { font: 650 25px/1.25 var(--display); margin: 0 0 6px }
 .group .intro { color: var(--muted); margin: 0 0 22px; max-width: 64ch }

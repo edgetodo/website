@@ -8,7 +8,8 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync } from "node:fs"
 // The one place the install command lives.
 const TAP = "edgetodo/tap";
 const INSTALL = `brew install --cask ${TAP}/edgetodo`;
-const DOWNLOAD = "https://github.com/edgetodo/homebrew-tap/releases/latest";
+// Always the newest release's file: every release from 2026.12.1 on names it EdgeTodo.dmg (EdgeTodo's release.sh).
+const DOWNLOAD = "https://github.com/edgetodo/homebrew-tap/releases/latest/download/EdgeTodo.dmg";
 const YEAR = new Date().getFullYear();
 
 function page({ title, description, current, body }) {
@@ -82,9 +83,10 @@ const home = page({
 
   <section class="install" id="install">
     <h2>Install</h2>
+    <p><a class="download" href="${DOWNLOAD}">Download for Mac</a></p>
+    <p class="small">Open the download and drag EdgeTodo to Applications. Requires macOS 14 or later.</p>
+    <p class="small">Or install it with <a href="https://brew.sh">Homebrew</a>:</p>
     <div class="cmd"><code>${INSTALL}</code><button type="button" data-copy="${INSTALL}">Copy</button></div>
-    <p class="small">Paste it in Terminal (needs <a href="https://brew.sh">Homebrew</a>), or
-    <a href="${DOWNLOAD}">download the app</a> and drag it to Applications. Requires macOS 14 or later.</p>
   </section>
 
   <section class="group" id="everyday">
@@ -163,8 +165,11 @@ const home = page({
 
   <section class="section" id="update">
     <h2>Update and uninstall</h2>
-    <p>Update with <code>brew upgrade --cask edgetodo</code>. Remove it with <code>brew uninstall --cask edgetodo</code>;
-    add <code>--zap</code> to remove its data too.</p>
+    <p><strong>Downloaded it?</strong> Choose <strong>Check for Updates…</strong> in EdgeTodo's menu. It downloads a new
+    version for you; quit EdgeTodo and drag the new one to Applications. EdgeTodo only checks when you ask. To remove it,
+    quit it and drag it from Applications to the Trash.</p>
+    <p><strong>Installed with Homebrew?</strong> Update with <code>brew upgrade --cask edgetodo</code>. Remove it with
+    <code>brew uninstall --cask edgetodo</code>; add <code>--zap</code> to remove its data too.</p>
   </section>
 </main>
 ${copyScript}`,
