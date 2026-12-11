@@ -170,6 +170,11 @@ const home = page({
     quit it and drag it from Applications to the Trash.</p>
     <p><strong>Installed with Homebrew?</strong> Update with <code>brew upgrade --cask edgetodo</code>. Remove it with
     <code>brew uninstall --cask edgetodo</code>; add <code>--zap</code> to remove its data too.</p>
+    <p><strong>macOS asks for your password?</strong> If you linked GitHub or Jira, EdgeTodo keeps that sign-in in your
+    Mac's Keychain, the same place Safari keeps passwords. macOS may ask once whether EdgeTodo can still use it, for example
+    after you moved to a new Mac. It says "EdgeTodo wants to use your confidential information". Type your Mac's login
+    password and choose <strong>Always Allow</strong>. The password goes to macOS, not to EdgeTodo. If you choose Deny, the
+    linked tabs stop syncing until you sign in again.</p>
   </section>
 </main>
 ${copyScript}`,
