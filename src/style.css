@@ -100,6 +100,8 @@ footer a { color: var(--muted) }
 .intro-split .hero { margin-bottom: 0 }
 .with-shot { display: grid; grid-template-columns: 1fr auto; gap: 32px; align-items: start }
 .with-shot .columns { grid-template-columns: 1fr }
+.with-shot.another { margin-top: 48px }
+.with-shot .section h3 { font: 650 20px/1.3 var(--display); margin: 0 0 8px }
 @media (max-width: 860px) {
   .intro-split, .with-shot { grid-template-columns: 1fr }
   .with-shot .columns { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) }

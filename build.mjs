@@ -143,6 +143,20 @@ const home = page({
     there too. <a href="/agents">Set up an agent</a>.</p>
     <p class="more">Your team tracks work in Jira? Link a tab to a Jira space instead: its stories as tasks, statuses
     and edits kept in sync both ways. <a href="/jira">How it works</a>.</p>
+    <div class="with-shot another">
+      <div class="section">
+        <h3>The whole repository at a glance</h3>
+        <p>Click the progress ring at the bottom of a GitHub tab to see where things stand:</p>
+        <ul>
+          <li>Issues open, in progress, unassigned, or gone quiet</li>
+          <li>Pull requests waiting for you, and what was merged this week</li>
+          <li>Whether the checks pass on your main branch</li>
+          <li>What your agents are working on, and how much you finished today</li>
+        </ul>
+        <p>Click a number to open that list on GitHub.</p>
+      </div>
+      ${shot("dashboard", "The dashboard of a GitHub tab: counts of issues and pull requests, passing checks on main, two tasks handed to agents, and the tab's own progress", 440, 656)}
+    </div>
   </section>
 
   <section class="section" id="start">
