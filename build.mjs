@@ -137,7 +137,7 @@ const home = page({
         <p class="small">No browser, no searching. The list slides away when you move on.</p>
       </div>
     </div>
-    ${shot("pantry", "A tab linked to a GitHub repository: its issues as tasks, one with Claude working on it and one whose pull request is ready to create", 520)}
+    ${shot("pantry", "A tab linked to a GitHub repository: its issues as tasks, one with Claude working on it and one whose pull request is ready to create", 520, 642)}
     </div>
     <p class="more">Claude, Codex and Copilot can take tasks straight from your list, and you follow their pull requests
     there too. <a href="/agents">Set up an agent</a>.</p>
@@ -155,7 +155,7 @@ const home = page({
         </ul>
         <p>Click a number to open that list on GitHub.</p>
       </div>
-      ${shot("dashboard", "The dashboard of a GitHub tab: counts of issues and pull requests, passing checks on main, two tasks handed to agents, and the tab's own progress", 440, 656)}
+      ${shot("dashboard", "The dashboard of a GitHub tab: counts of issues and pull requests, passing checks on main, two tasks handed to agents, and the tab's own progress", 520, 700)}
     </div>
   </section>
 
